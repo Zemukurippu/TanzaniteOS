@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tanzanite Desktop</title>
+<link rel="stylesheet" href="./desktop.css">
+</head>
+<body>
+
+<div id="desktop">
+    <div class="desktop-brand">
+        <h1>Tanzanite</h1>
+        <p>Operating Environment</p>
+    </div>
+
+    <div id="desktopIcons">
+        <button class="desktop-icon" data-app="browser">
+            <span>🌐</span>
+            Tanzanite Browser
+        </button>
+        <button class="desktop-icon" data-app="workshop"><span>◈</span>WorkShop</button>
+
+        <button class="desktop-icon" data-app="settings">
+            <span>⚙️</span>
+            Settings
+        </button>
+
+        <button class="desktop-icon" data-app="system">
+            <span>📊</span>
+            System Monitor
+        </button>
+        
+        <button class="desktop-icon" data-app="network">
+            <span>📡</span>
+            Network Monitor
+        </button>
+
+        <button class="desktop-icon" data-app="security">
+            <span>🛡️</span>
+            Security Center
+        </button>
+
+        <button class="desktop-icon" data-app="services">
+            <span>🧩</span>
+            Service Center
+        </button>
+
+    </div>
+
+    <div id="windowLayer"></div>
+
+    <div id="startMenu" hidden>
+        <h3>Tanzanite</h3>
+        <button data-app="browser">🌐 Browser</button>
+        <button data-app="workshop">◈ WorkShop</button>
+        <button data-app="settings">⚙️ Settings</button>
+        <button data-app="system">📊 System Monitor</button>
+        <button data-app="network">📡 Network Monitor</button>
+        <button data-app="security">🛡️ Security Center</button>
+        <button data-app="services">🧩 Service Center</button>
+        <hr class="os-menu-divider">
+
+        <button
+            type="button"
+            id="osShutdownButton"
+            class="os-power-button"
+        >
+            ⏻ シャットダウン
+        </button>
+    </div>
+
+    <div id="taskbar">
+        <button id="startButton">◈</button>
+        <div id="taskbarApps"></div>
+        <div id="clock"></div>
+    </div>
+</div>
+
+<div id="osShutdownScreen" hidden>
+    <div class="os-shutdown-logo">
+        Tanzanite
+    </div>
+
+    <div
+        id="osShutdownStatus"
+        role="status"
+        aria-live="polite"
+    >
+        シャットダウンしています...
+    </div>
+
+    <div class="os-shutdown-spinner"></div>
+</div>
+
+<script src="./securityManager.js"></script>
+<script src="./networkManager.js"></script>
+<script src="./serviceManager.js"></script>
+<script src="./monitorBridge.js"></script>
+<script src="./workshopRuntimeBridge.js"></script>
+<script src="./workshopStaticAssets.js"></script>
+<script src="./desktop.js"></script>
+<script src="./workshopPhase9Bridge.js"></script>
+<script src="./workshopLauncher.js"></script>
+
+</body>
+</html>

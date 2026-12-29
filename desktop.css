@@ -1,0 +1,444 @@
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    color: #fff;
+}
+
+#desktop {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background:
+        radial-gradient(circle at 50% 40%, #252b62, #080b1e 75%);
+}
+
+.desktop-brand {
+    position: absolute;
+    right: 35px;
+    top: 25px;
+    text-align: right;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.desktop-brand h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.desktop-brand span {
+    color: #818cf8;
+}
+
+.desktop-brand p {
+    margin: 5px 0;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+#desktopIcons {
+    position: absolute;
+    top: 35px;
+    left: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.desktop-icon {
+    width: 115px;
+    min-height: 95px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+.desktop-icon:hover {
+    background: rgba(129, 140, 248, 0.15);
+    border-color: #6366f1;
+}
+
+.desktop-icon span {
+    display: block;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+#windowLayer {
+    position: absolute;
+    inset: 0 0 58px;
+    pointer-events: none;
+}
+
+.os-window {
+    position: absolute;
+    width: min(650px, 80vw);
+    height: min(420px, 70vh);
+    min-width: 260px;
+    min-height: 180px;
+    background: #20212c;
+    border: 1px solid #45465e;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+    overflow: hidden;
+    pointer-events: auto;
+}
+
+.window-header {
+    height: 42px;
+    background: #292b3b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    cursor: move;
+    user-select: none;
+}
+
+.window-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.window-controls button {
+    width: 28px;
+    height: 26px;
+    background: #45465e;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.window-controls button:hover {
+    background: #6366f1;
+}
+
+.window-content {
+    padding: 20px;
+    height: calc(100% - 42px);
+    overflow: auto;
+    color: #c7d2fe;
+}
+
+#taskbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 58px;
+    background: rgba(18, 20, 35, 0.95);
+    border-top: 1px solid #45465e;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 15px;
+    z-index: 10000;
+}
+
+#startButton {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 10px;
+    background: #6366f1;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+#taskbarApps {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+}
+
+#taskbarApps button {
+    padding: 8px 12px;
+    border: 1px solid #45465e;
+    border-radius: 8px;
+    background: #292b3b;
+    color: white;
+    cursor: pointer;
+}
+
+#clock {
+    text-align: right;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+#startMenu {
+    position: absolute;
+    bottom: 68px;
+    left: 15px;
+    width: 270px;
+    padding: 18px;
+    background: #20212c;
+    border: 1px solid #45465e;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    z-index: 9999;
+}
+
+#startMenu[hidden] {
+    display: none;
+}
+
+#startMenu button {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    background: #292b3b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+}
+
+#startMenu button:hover {
+    background: #45465e;
+}
+
+/* ========================================
+   Tanzanite
+   Settings / System Monitor
+======================================== */
+
+:root {
+    --os-accent: #6366f1;
+}
+
+.os-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.os-setting-card {
+    padding: 16px;
+    background: #292b3b;
+    border: 1px solid #45465e;
+    border-radius: 10px;
+}
+
+.os-setting-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+.os-setting-description {
+    font-size: 12px;
+    color: #bfc1d4;
+    margin-bottom: 12px;
+}
+
+.os-setting-card select,
+.os-setting-card button {
+    padding: 10px 12px;
+    background: #151620;
+    color: #fff;
+    border: 1px solid #50536b;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.os-setting-card select:focus {
+    outline: 2px solid var(--os-accent);
+}
+
+.os-setting-card input[type="checkbox"] {
+    accent-color: var(--os-accent);
+}
+
+.os-primary-button {
+    background: var(--os-accent) !important;
+    border: none !important;
+    color: white !important;
+}
+
+.os-system-info {
+    display: grid;
+    gap: 12px;
+}
+
+.os-system-item {
+    padding: 14px;
+    background: #292b3b;
+    border: 1px solid #45465e;
+    border-radius: 8px;
+}
+
+.os-system-label {
+    color: #bfc1d4;
+    font-size: 12px;
+}
+
+.os-system-value {
+    color: #fff;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+.os-window {
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+.os-no-animation .os-window {
+    transition: none !important;
+}
+
+#startButton {
+    background: var(--os-accent);
+}
+
+.desktop-icon:hover {
+    border-color: var(--os-accent);
+}
+
+/* ========================================
+    Tanzanite Shutdown
+======================================== */
+
+.os-menu-divider {
+    border: none;
+    border-top: 1px solid #45465e;
+    margin: 15px 0;
+}
+
+.os-power-button {
+    color: #ff8a8a !important;
+}
+
+.os-power-button:hover {
+    background: #512b3b !important;
+}
+
+#osShutdownScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: #080b1e;
+    color: #fff;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+}
+
+#osShutdownScreen[hidden] {
+    display: none;
+}
+
+.os-shutdown-logo {
+    font-size: clamp(30px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.os-shutdown-logo span {
+    color: #818cf8;
+}
+
+#osShutdownStatus {
+    font-size: 14px;
+    color: #bfc1d4;
+}
+
+.os-shutdown-spinner {
+    width: 35px;
+    height: 35px;
+    border: 3px solid #292b3b;
+    border-top-color: #818cf8;
+    border-radius: 50%;
+    animation: osShutdownSpin 1s linear infinite;
+}
+
+@keyframes osShutdownSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+#osShutdownScreen.os-powered-off .os-shutdown-spinner {
+    display: none;
+}
+
+/* ========================================
+   Tanzanite Browser
+======================================== */
+
+.tz-browser {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background: #151620;
+}
+
+.tz-browser-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: #292b3b;
+    border-bottom: 1px solid #45465e;
+}
+
+.tz-browser-toolbar button {
+    min-width: 36px;
+    height: 36px;
+    background: #45465e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.tz-browser-toolbar button:hover {
+    background: #6366f1;
+}
+
+.tz-browser-address {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px;
+    background: #151620;
+    color: white;
+    border: 1px solid #50536b;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.tz-browser-frame {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: white;
+}
+
+.tz-browser-message {
+    padding: 8px 12px;
+    background: #20212c;
+    color: #bfc1d4;
+    font-size: 12px;
+}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tanzanite | Shutdown</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #080b1e;
+    color: white;
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+}
+
+.shutdown-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    text-align: center;
+    padding: 20px;
+}
+
+.logo {
+    font-size: clamp(30px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: #818cf8;
+}
+
+.status {
+    font-size: 15px;
+    color: #bfc1d4;
+}
+
+.countdown {
+    font-size: 13px;
+    color: #818cf8;
+}
+
+.footer {
+    position: absolute;
+    bottom: 30px;
+    color: #777eaa;
+    font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="shutdown-screen">
+
+    <div class="logo">
+        Tanzanite
+    </div>
+
+    <div class="status" id="shutdownStatus">
+        シャットダウンが完了しました
+    </div>
+
+    <div class="countdown" id="countdown">
+        3秒後に完全シャットダウンします...
+    </div>
+
+    <div class="footer">
+        Tanzanite Operating Environment
+    </div>
+
+</div>
+
+<script>
+const countdown = document.getElementById("countdown");
+const shutdownStatus =
+    document.getElementById("shutdownStatus");
+
+let remaining = 3;
+
+const timer = setInterval(() => {
+    remaining--;
+
+    if (remaining > 0) {
+        countdown.textContent =
+            remaining + "秒後に完全シャットダウンします...";
+        return;
+    }
+
+    clearInterval(timer);
+
+    countdown.textContent =
+        "完全シャットダウン中です...";
+
+    // ブラウザーが許可する場合のみ閉じる
+    window.close();
+
+    // 閉じられなかった場合
+    setTimeout(() => {
+        if (!window.closed) {
+            shutdownStatus.textContent =
+                "Tanzaniteは正常にシャットダウンしました";
+
+            countdown.textContent =
+                "完全シャットダウンに失敗しました。"
+        }
+    }, 500);
+
+}, 1000);
+</script>
+
+</body>
+</html>
