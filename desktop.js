@@ -119,6 +119,115 @@ function refreshWorkShopApps() {
                         // このiframeにアプリIDを関連付ける
                         TanzaniteRuntimeBridge.attach(frame, id);
 
+                        // WorkShop 動的SVGマーカー修復
+                        const dynamicImageBridge = document.createElement("script");
+
+                        dynamicImageBridge.textContent = `
+                        (() => {
+                            const fixedImages = new WeakSet();
+                            let markerDataURL = null;
+                            let loadingPromise = null;
+
+                            async function loadMarker() {
+                                if (markerDataURL) return markerDataURL;
+                                if (loadingPromise) return loadingPromise;
+
+                                loadingPromise = (async () => {
+                                    const url = new URL(
+                                        "QW_UI/EQINFOhypo.svg",
+                                        document.baseURI
+                                    );
+
+                                    const response = await fetch(url);
+
+                                    if (!response.ok) {
+                                        throw new Error("SVG取得失敗: " + response.status);
+                                    }
+
+                                    const blob = await response.blob();
+
+                                    return await new Promise((resolve, reject) => {
+                                        const reader = new FileReader();
+
+                                        reader.onload = () => resolve(reader.result);
+                                        reader.onerror = reject;
+
+                                        reader.readAsDataURL(blob);
+                                    });
+                                })();
+
+                                try {
+                                    markerDataURL = await loadingPromise;
+                                    return markerDataURL;
+                                } finally {
+                                    loadingPromise = null;
+                                }
+                            }
+
+                            async function fixMarkers() {
+                                const markers = [...document.querySelectorAll("img")]
+                                    .filter(img =>
+                                        img.alt === "Marker" &&
+                                        img.complete &&
+                                        img.naturalWidth === 0 &&
+                                        !fixedImages.has(img)
+                                    );
+
+                                if (markers.length === 0) return;
+
+                                try {
+                                    const dataURL = await loadMarker();
+
+                                    for (const img of markers) {
+                                        if (!img.isConnected) continue;
+
+                                        img.src = dataURL;
+                                        fixedImages.add(img);
+                                    }
+
+                                    console.log(
+                                        "[WorkShop] 震源マーカーSVG修復:",
+                                        markers.length
+                                    );
+
+                                } catch (error) {
+                                    console.error(
+                                        "[WorkShop] SVG修復失敗:",
+                                        error
+                                    );
+                                }
+                            }
+
+                            const observer = new MutationObserver(() => {
+                                fixMarkers();
+                            });
+
+                            function start() {
+                                observer.observe(document.documentElement, {
+                                    childList: true,
+                                    subtree: true
+                                });
+
+                                fixMarkers();
+                                setInterval(fixMarkers, 1000);
+                            }
+
+                            if (document.readyState === "loading") {
+                                document.addEventListener("DOMContentLoaded", start, {
+                                    once: true
+                                });
+                            } else {
+                                start();
+                            }
+                        })();
+                        `;
+
+                        parsed.head.insertBefore(
+                            dynamicImageBridge,
+                            parsed.head.firstElementChild?.nextSibling ?? null
+                        );
+                        
+
                         frame.srcdoc = "<!DOCTYPE html>\n" +
                             parsed.documentElement.outerHTML;
 
@@ -174,9 +283,58 @@ function focusWindow(win) {
     win.style.zIndex = OS.nextZIndex;
 }
 
+/* ========================================
+   Tanzanite Mobile Orientation Manager
+======================================== */
+
+function isMobileTanzanite() {
+    return window.matchMedia("(max-width: 768px)").matches;
+}
+
+async function requestLandscape() {
+    if (!isMobileTanzanite()) return;
+
+    try {
+        if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+        }
+
+        if (screen.orientation?.lock) {
+            await screen.orientation.lock("landscape");
+            console.log("[Tanzanite] 横画面へ切り替え成功");
+        }
+    } catch (error) {
+        console.warn(
+            "[Tanzanite] 横画面への切り替え不可:",
+            error
+        );
+    }
+}
+
+async function releaseLandscape() {
+    if (!isMobileTanzanite()) return;
+
+    try {
+        screen.orientation?.unlock?.();
+
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        }
+    } catch (error) {
+        console.warn(
+            "[Tanzanite] 画面方向の復元失敗:",
+            error
+        );
+    }
+}
+
 function openApp(appId) {
     const app = apps[appId];
     if (!app) return;
+
+    if (appId !== "workshop") {
+        requestLandscape();
+    }
 
     if (OS.windows.has(appId)) {
         const existing = OS.windows.get(appId);
@@ -275,6 +433,10 @@ function openApp(appId) {
         win.remove();
         taskButton.remove();
         OS.windows.delete(appId);
+
+        if (OS.windows.size === 0) {
+            releaseLandscape();
+        }
     };
 
     win.addEventListener("pointerdown", () => {
