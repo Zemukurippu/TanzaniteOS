@@ -346,6 +346,14 @@ function openApp(appId) {
     const win = document.createElement("section");
     win.className = "os-window";
 
+    // iPhone版：WorkShopアプリを横画面表示
+    if (
+        /iPhone/i.test(navigator.userAgent) &&
+        appId.startsWith("workshop:")
+    ) {
+        win.classList.add("mobile-landscape");
+    }
+
     win.style.left = (150 + OS.windows.size * 30) + "px";
     win.style.top = (70 + OS.windows.size * 30) + "px";
 
@@ -447,6 +455,10 @@ function openApp(appId) {
 }
 
 function enableDragging(win, header) {
+    if (win.classList.contains("mobile-landscape")) {
+        return;
+    }
+
     let dragging = false;
     let offsetX = 0;
     let offsetY = 0;
