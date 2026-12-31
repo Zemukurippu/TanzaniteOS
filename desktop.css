@@ -852,3 +852,25 @@ html, body {
     cursor: not-allowed;
     opacity: 0.75;
 }
+
+/* ========================================
+   Tanzanite Dialog URL Overflow Fix
+======================================== */
+
+.tz-dialog {
+    box-sizing: border-box;
+    max-width: calc(100vw - 32px);
+    min-width: 0;
+}
+
+.tz-dialog-message {
+    max-width: 100%;
+    min-width: 0;
+
+    white-space: pre-wrap;
+
+    overflow-wrap: anywhere;
+    word-break: break-word;
+
+    line-height: 1.7;
+}

@@ -141,8 +141,30 @@
                     });
 
                     install.addEventListener('click', async () => {
-                        install.disabled = true;
-                        $('status').textContent = 'ダウンロード・検証・展開中...';
+
+                        // ダウンロード前の安全確認
+                        const confirmed = await requestTanzaniteDialog(
+                            "warning",
+                            "このアプリをダウンロードしてもよろしいですか？\n\n" +
+
+                            "アプリ名：" + a.name + "\n" +
+                            "ダウンロード元：" + a.download + "\n\n" +
+
+                            "信頼できないソースのアプリはダウンロードしないでください。"
+                        );
+
+                        // 「いいえ」を選択した場合はキャンセル
+                        if (!confirmed) {
+                            $('status').textContent =
+                                'ダウンロードをキャンセルしました。';
+                            return;
+                        }
+
+                        // 「はい」を選択した場合だけ開始
+                       install.disabled = true;
+
+                        $('status').textContent =
+                            'ダウンロード・検証・展開中...';
                         try {
                             const response = await fetch(valid(a.download), { mode: 'cors' });
                             if (!response.ok) throw Error('HTTP ' + response.status);
