@@ -1138,7 +1138,10 @@ function renderSettingsApp(container) {
             accentSelect.value = osSettings.accentColor;
             animationToggle.checked = osSettings.animations;
         });
-}
+
+        // ログインパスワード設定
+        TanzaniteAuth.renderSettings(container);
+    }
 
 /* ========================================
    Tanzanite Monitor Bridge
