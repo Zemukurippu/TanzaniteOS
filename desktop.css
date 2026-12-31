@@ -505,3 +505,19 @@ html, body {
         font-size: 12px;
     }
 }
+
+@media (max-width: 768px) and (orientation: portrait) {
+    .os-window.mobile-landscape {
+        position: fixed;
+        width: 100dvh !important;
+        height: 100vw !important;
+
+        left: 100vw !important;
+        top: 0 !important;
+
+        transform-origin: top left;
+        transform: rotate(90deg);
+
+        z-index: 99999;
+    }
+}
