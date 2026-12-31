@@ -8,6 +8,429 @@ const OS = {
     startedAt: Date.now()
 };
 
+/* ========================================
+   Tanzanite Critical Error Logger
+======================================== */
+
+const TANZANITE_CRITICAL_LOG_KEY =
+    "Tanzanite_CriticalErrorLogs_v1";
+
+const TANZANITE_CRITICAL_LOG_LIMIT = 50;
+
+function saveTanzaniteCriticalLog(code, message) {
+    try {
+        const logs = JSON.parse(
+            localStorage.getItem(
+                TANZANITE_CRITICAL_LOG_KEY
+            ) || "[]"
+        );
+
+        const safeLogs = Array.isArray(logs)
+            ? logs
+            : [];
+
+        const entry = {
+            timestamp: new Date().toISOString(),
+            code: String(code || "UNKNOWN"),
+            message: String(message || "不明な重大エラー"),
+            uptimeMs: Date.now() - OS.startedAt,
+            path: location.pathname,
+            userAgent: navigator.userAgent
+        };
+
+        safeLogs.unshift(entry);
+
+        localStorage.setItem(
+            TANZANITE_CRITICAL_LOG_KEY,
+            JSON.stringify(
+                safeLogs.slice(
+                    0,
+                    TANZANITE_CRITICAL_LOG_LIMIT
+                )
+            )
+        );
+
+        console.info(
+            "[Tanzanite] 重大エラーログ保存完了",
+            entry
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error(
+            "[Tanzanite] 重大エラーログ保存失敗",
+            error
+        );
+
+        return false;
+    }
+}
+
+function getTanzaniteCriticalLogs() {
+    try {
+        const logs = JSON.parse(
+            localStorage.getItem(
+                TANZANITE_CRITICAL_LOG_KEY
+            ) || "[]"
+        );
+
+        return Array.isArray(logs) ? logs : [];
+
+    } catch {
+        return [];
+    }
+}
+
+/* ========================================
+   Tanzanite Restart Loop Protection
+======================================== */
+
+const TANZANITE_RESTART_LIMIT = 3;
+const TANZANITE_RESTART_WINDOW = 5 * 60 * 1000;
+
+function getRecentTanzaniteCriticalErrors() {
+    const now = Date.now();
+
+    return getTanzaniteCriticalLogs().filter(log => {
+        const time = Date.parse(log.timestamp);
+
+        return (
+            Number.isFinite(time) &&
+            time <= now &&
+            now - time <= TANZANITE_RESTART_WINDOW
+        );
+    });
+}
+
+function isTanzaniteRestartBlocked() {
+    return (
+        getRecentTanzaniteCriticalErrors().length >=
+        TANZANITE_RESTART_LIMIT
+    );
+}
+
+/* ========================================
+   Tanzanite Critical Error Manager
+======================================== */
+
+let tanzaniteCriticalError = false;
+
+/* ========================================
+   Tanzanite Critical Sound Manager
+======================================== */
+
+const tanzaniteCriticalSound =
+    new Audio("./sounds/Critical.wav");
+
+tanzaniteCriticalSound.preload = "auto";
+
+function playTanzaniteCriticalSound() {
+    try {
+        // 再生位置を先頭に戻す
+        tanzaniteCriticalSound.pause();
+        tanzaniteCriticalSound.currentTime = 0;
+
+        // 重大エラー音を再生
+        tanzaniteCriticalSound.play()
+            .then(() => {
+                console.log(
+                    "[Tanzanite] Critical.wav 再生開始"
+                );
+            })
+            .catch(error => {
+                console.warn(
+                    "[Tanzanite] Critical.wav 再生失敗:",
+                    error
+                );
+            });
+
+    } catch (error) {
+        console.error(
+            "[Tanzanite] Critical Sound Error:",
+            error
+        );
+    }
+}
+
+function triggerTanzaniteRedScreen(code, message) {
+    if (tanzaniteCriticalError) return;
+
+    tanzaniteCriticalError = true;
+
+    playTanzaniteCriticalSound();
+
+    saveTanzaniteCriticalLog(code, message);
+
+    console.error(
+        "[Tanzanite CRITICAL]",
+        code,
+        message
+    );
+
+    const screen = document.getElementById("tzRedScreen");
+
+    if (!screen) {
+        console.error("Red Screen要素が見つかりません");
+        return;
+    }
+
+    document.getElementById("tzRedErrorCode").textContent =
+        String(code || "UNKNOWN");
+
+    document.getElementById("tzRedErrorMessage").textContent =
+        String(message || "不明な重大エラー");
+
+    screen.hidden = false;
+
+    // 再起動ループを検出
+    const restartButton =
+        document.getElementById("tzRedRestart");
+
+    if (isTanzaniteRestartBlocked()) {
+        restartButton.disabled = true;
+        restartButton.textContent =
+            "再起動制限中（重大エラーが連続発生）";
+
+        console.error(
+            "[Tanzanite] 再起動ループを検出しました"
+        );
+    } else {
+        restartButton.disabled = false;
+        restartButton.textContent = "Tanzaniteを再起動";
+    }
+
+    // OSのネットワークサービスを停止
+    try {
+        TanzaniteNetwork.stopAll();
+    } catch (error) {
+        console.error("ネットワーク停止失敗", error);
+    }
+
+    // サービス監視を停止
+    try {
+        TanzaniteServices.stopAll();
+    } catch (error) {
+        console.error("サービス停止失敗", error);
+    }
+}
+
+/* ========================================
+   Tanzanite Critical Security Bridge
+======================================== */
+
+const TANZANITE_CRITICAL_SECURITY_CODES = new Set([
+    "CORE_INTEGRITY_FAILURE",
+    "SECURITY_MANAGER_TAMPERED",
+    "SYSTEM_FILE_TAMPERED"
+]);
+
+function reportTanzaniteSecurityIncident(code, message) {
+    const incidentCode = String(code || "UNKNOWN");
+
+    console.error(
+        "[Tanzanite Security Incident]",
+        incidentCode,
+        message
+    );
+
+    // 重大な完全性違反以外ではOSを停止しない
+    if (!TANZANITE_CRITICAL_SECURITY_CODES.has(incidentCode)) {
+        return false;
+    }
+
+    triggerTanzaniteRedScreen(
+        incidentCode,
+        message || "Tanzaniteの完全性に重大な問題が発生しました。"
+    );
+
+    return true;
+}
+
+/* ========================================
+   Tanzanite Critical Service Bridge
+======================================== */
+
+const TANZANITE_CRITICAL_SERVICES = new Set([
+    "security",
+    "core"
+]);
+
+function reportTanzaniteServiceFailure(
+    serviceId,
+    reason,
+    recoveryExhausted = false
+) {
+    const id = String(serviceId || "unknown");
+
+    console.error(
+        "[Tanzanite Service Failure]",
+        id,
+        reason
+    );
+
+    // 復旧不能と確定していない場合は停止しない
+    if (recoveryExhausted !== true) {
+        return false;
+    }
+
+    // 重要サービス以外はRSoD対象外
+    if (!TANZANITE_CRITICAL_SERVICES.has(id)) {
+        return false;
+    }
+
+    triggerTanzaniteRedScreen(
+        "CRITICAL_SERVICE_FAILURE",
+        `重要サービス ${id} の復旧に失敗しました。\n` +
+        String(reason || "原因不明")
+    );
+
+    return true;
+}
+
+document.getElementById("tzRedRestart")
+    ?.addEventListener("click", () => {
+        if (isTanzaniteRestartBlocked()) {
+            console.warn(
+                "[Tanzanite] 再起動が制限されています"
+            );
+            return;
+        }
+
+        location.reload();
+    });
+
+/* ========================================
+   Tanzanite System Dialog Sounds
+======================================== */
+
+const tanzaniteDialogSounds = {
+    warning: new Audio("./sounds/Warning.wav"),
+    error: new Audio("./sounds/Error.wav")
+};
+
+function playTanzaniteDialogSound(type) {
+    const sound = tanzaniteDialogSounds[type];
+
+    if (!sound) return;
+
+    sound.pause();
+    sound.currentTime = 0;
+
+    sound.play().catch(error => {
+        console.warn(
+            "[Tanzanite] ダイアログ音声再生失敗:",
+            error
+        );
+    });
+}
+
+/* ========================================
+   Tanzanite System Dialog Manager v2
+======================================== */
+
+const tanzaniteDialogQueue = [];
+let tanzaniteDialogActive = false;
+
+function showTanzaniteDialog(type, message) {
+    return new Promise(resolve => {
+        tanzaniteDialogQueue.push({
+            type,
+            message: String(message),
+            resolve
+        });
+
+        processTanzaniteDialogQueue();
+    });
+}
+
+function processTanzaniteDialogQueue() {
+    if (tanzaniteDialogActive) return;
+
+    const item = tanzaniteDialogQueue.shift();
+    if (!item) return;
+
+    tanzaniteDialogActive = true;
+
+    const overlay = document.getElementById("tzDialogOverlay");
+    const icon = document.getElementById("tzDialogIcon");
+    const title = document.getElementById("tzDialogTitle");
+    const text = document.getElementById("tzDialogMessage");
+    const yes = document.getElementById("tzDialogYes");
+    const no = document.getElementById("tzDialogNo");
+
+    const isError = item.type === "error";
+
+    icon.textContent = isError ? "❌" : "⚠️";
+    title.textContent = isError ? "エラー" : "警告";
+    text.textContent = item.message;
+
+    no.hidden = isError;
+    overlay.hidden = false;
+
+    // 通知音を1回再生
+    playTanzaniteDialogSound(item.type);
+
+    const previousFocus = document.activeElement;
+
+    function finish(result) {
+        overlay.hidden = true;
+
+        yes.removeEventListener("click", onYes);
+        no.removeEventListener("click", onNo);
+        document.removeEventListener("keydown", onKeyDown);
+
+        previousFocus?.focus?.();
+
+        tanzaniteDialogActive = false;
+        item.resolve(result);
+
+        queueMicrotask(processTanzaniteDialogQueue);
+    }
+
+    function onYes() {
+        finish(true);
+    }
+
+    function onNo() {
+        finish(false);
+    }
+
+    function onKeyDown(event) {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            finish(isError);
+        }
+
+        if (event.key === "Tab") {
+            const buttons = isError ? [yes] : [no, yes];
+            const index = buttons.indexOf(document.activeElement);
+
+            event.preventDefault();
+
+            const next = event.shiftKey
+                ? (index - 1 + buttons.length) % buttons.length
+                : (index + 1) % buttons.length;
+
+            buttons[next].focus();
+        }
+    }
+
+    yes.addEventListener("click", onYes);
+    no.addEventListener("click", onNo);
+    document.addEventListener("keydown", onKeyDown);
+
+    (isError ? yes : no).focus();
+}
+
+function tanzaniteWarning(message) {
+    return showTanzaniteDialog("warning", message);
+}
+
+function tanzaniteError(message) {
+    return showTanzaniteDialog("error", message);
+}
+
 const apps = {
 
     browser: {
@@ -38,7 +461,11 @@ const apps = {
     services: {
         title: "Service Center",
         render: renderServiceCenter
-    }
+    },
+        storage: {
+        title: "Storage Center",
+        render: renderStorageCenter
+    },
 
 };
 
@@ -243,7 +670,13 @@ function refreshWorkShopApps() {
                         );
 
                         container.textContent =
-                            "アプリを起動できません: " + error.message;
+                            "アプリを起動できませんでした。";
+
+                        tanzaniteError(
+                            "WorkShopアプリの読み込みに失敗しました。\n" +
+                            error.message
+                        );
+
                     }
                 })();
 
@@ -259,7 +692,7 @@ async function launchWorkShopApp(id) {
     const root = new URL('./', location.href);
     await navigator.serviceWorker.register(new URL('workshopServiceWorker.js', root).href, {scope:root.pathname});
     await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) throw Error("初回登録が完了しました。Tanzaniteを再読み込みしてください");
+    if (!navigator.serviceWorker.controller) throw Error("初回登録が完了しました。Tanzaniteを再起動してください");
     const url = new URL('./__tanzanite_files__/' + id + '/index.html', root);
     const response = await fetch(url, {cache:'no-store'});
     if (!response.ok) throw Error("index.htmlを取得できません (HTTP " + response.status + ")");
@@ -272,9 +705,35 @@ window.addEventListener("message", event => {
     if (event.origin !== location.origin || event.source !== frame?.contentWindow) return;
     const msg = event.data;
     if (msg?.source !== "TanzaniteWorkShop") return;
+
+    // WorkShopからのシステムダイアログ要求
+    if (msg.type === "SHOW_DIALOG") {
+        const dialogType =
+            msg.dialogType === "error" ? "error" : "warning";
+
+        const message = String(msg.message || "");
+
+    showTanzaniteDialog(dialogType, message)
+        .then(result => {
+                event.source?.postMessage({
+                    source: "Tanzanite",
+                    type: "DIALOG_RESULT",
+                    requestId: msg.requestId,
+                    result
+                }, event.origin);
+            });
+
+        return;
+    }
+
     if (msg.type === "APP_INSTALLED" || msg.type === "APP_REMOVED") refreshWorkShopApps();
     if (msg.type === "LAUNCH_INSTALLED" && workshopIdOK(msg.id)) {
-        launchWorkShopApp(msg.id).catch(err => alert("起動できません: " + err.message));
+        launchWorkShopApp(msg.id).catch(err => {
+            tanzaniteError(
+                "アプリを起動できませんでした。\n" +
+                err.message
+            );
+        });
     }
 });
 refreshWorkShopApps();
@@ -696,6 +1155,7 @@ function renderSettingsApp(container) {
       frame.style.border = "none";
       container.appendChild(frame);
   }
+
 // System Monitor
 function renderSystemMonitor(container) {
     container.innerHTML = `
@@ -750,6 +1210,176 @@ function renderSystemMonitor(container) {
         update();
     }, 1000);
 }
+
+    /* ========================================
+       Tanzanite Storage Center
+    ======================================== */
+
+    function renderStorageCenter(container) {
+        container.classList.add("tz-storage-center");
+
+        container.innerHTML = `
+            <div class="tz-storage-header">
+                <h2>Storage Center</h2>
+                <p>メモリ・ストレージ管理</p>
+            </div>
+
+            <div class="tz-storage-grid">
+                <div class="tz-storage-card">
+                    <h3>メモリ</h3>
+                    <div id="tzMemoryUsage">取得中...</div>
+                </div>
+
+                <div class="tz-storage-card">
+                    <h3>ストレージ</h3>
+                    <div id="tzStorageUsage">取得中...</div>
+                </div>
+
+                <div class="tz-storage-card">
+                    <h3>localStorage</h3>
+                    <div id="tzLocalStorageUsage">取得中...</div>
+                </div>
+
+                <div class="tz-storage-card">
+                    <h3>WorkShopアプリ</h3>
+                    <div id="tzInstalledApps">取得中...</div>
+                </div>
+            </div>
+
+            <div class="tz-storage-card">
+                <h3>Cache Storage</h3>
+                <div id="tzCacheList">取得中...</div>
+            </div>
+
+            <button id="tzStorageRefresh">更新</button>
+        `;
+
+        const formatBytes = bytes => {
+            if (!Number.isFinite(bytes)) return "不明";
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1048576) {
+                return (bytes / 1024).toFixed(1) + " KB";
+            }
+            return (bytes / 1048576).toFixed(1) + " MB";
+        };
+
+        async function update() {
+            if (!container.isConnected) return;
+
+            // メモリ
+            const memory = performance.memory;
+
+            container.querySelector("#tzMemoryUsage").textContent =
+                memory
+                    ? formatBytes(memory.usedJSHeapSize)
+                    : "データを取得できません";
+
+            // ストレージ
+            try {
+                const estimate = await navigator.storage.estimate();
+
+                container.querySelector("#tzStorageUsage").textContent =
+                    `${formatBytes(estimate.usage)} / ` +
+                    `${formatBytes(estimate.quota)}`;
+            } catch {
+                container.querySelector("#tzStorageUsage").textContent =
+                    "取得できません";
+            }
+
+            // localStorage
+            try {
+                let bytes = 0;
+
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    const value = localStorage.getItem(key) || "";
+
+                    bytes += new Blob([key, value]).size;
+                }
+
+                container.querySelector("#tzLocalStorageUsage").textContent =
+                    formatBytes(bytes);
+            } catch {
+                container.querySelector("#tzLocalStorageUsage").textContent =
+                    "取得できません";
+            }
+
+            // WorkShopアプリ
+            const installed = workshopRecords();
+
+            container.querySelector("#tzInstalledApps").textContent =
+                Object.keys(installed).length + " 個インストール済み";
+
+            // Cache Storage
+            const list = container.querySelector("#tzCacheList");
+            list.replaceChildren();
+
+            try {
+                const names = await caches.keys();
+
+                for (const name of names) {
+                    const cache = await caches.open(name);
+                    const requests = await cache.keys();
+
+                    const row = document.createElement("div");
+                    row.className = "tz-cache-row";
+
+                    const label = document.createElement("span");
+                    label.textContent =
+                        `${name} (${requests.length} ファイル)`;
+
+                    const remove = document.createElement("button");
+                    remove.textContent = "削除";
+
+                    remove.onclick = async () => {
+                        // WorkShopのアプリ保存領域を保護
+                        if (name === "Tanzanite_WorkShop_Files_v1") {
+                            await tanzaniteError(
+                                "このデータはWorkShopアプリの保存領域です。\n" +
+                                "Storage Centerから削除することはできません。"
+                            );
+                            return;
+                        }
+
+                        const confirmed = await tanzaniteWarning(
+                            `${name}を削除しますか？\n` +
+                            "データが失われる可能性があります。"
+                        );
+
+                        if (!confirmed) return;
+
+                        try {
+                            await caches.delete(name);
+                            update();
+                        } catch (error) {
+                            await tanzaniteError(
+                                "データの削除に失敗しました。\n" +
+                                error.message
+                            );
+                        }
+                    };
+
+                    row.append(label, remove);
+                    list.append(row);
+                }
+            } catch {
+                list.textContent = "データ情報を取得できません";
+            }
+        }
+
+        container.querySelector("#tzStorageRefresh").onclick = update;
+
+        update();
+
+        const timer = setInterval(() => {
+            if (!container.isConnected) {
+                clearInterval(timer);
+                return;
+            }
+
+            update();
+        }, 5000);
+    }
 
 // OS起動時に設定を復元
 loadOSSettings();
@@ -1245,3 +1875,9 @@ function renderBrowserApp(container) {
             "読み込みが完了しました。表示されない場合は外部ブラウザーで開いてください。";
     });
 }
+
+/* ========================================
+   Tanzanite Boot Complete
+======================================== */
+
+window.TanzaniteBoot?.complete();

@@ -15,35 +15,45 @@
     </div>
 
     <div id="desktopIcons">
+
         <button class="desktop-icon" data-app="browser">
-            <span>🌐</span>
-            Tanzanite Browser
+            <img src="./icons/BrowserIcon.svg" alt="">
+            <span>Tanzanite Browser</span>
         </button>
-        <button class="desktop-icon" data-app="workshop"><span>◈</span>WorkShop</button>
+
+        <button class="desktop-icon" data-app="workshop">
+            <img src="./icons/WorkShopIcon.svg" alt="">
+            <span>WorkShop</span>
+        </button>
 
         <button class="desktop-icon" data-app="settings">
-            <span>⚙️</span>
-            Settings
+            <img src="./icons/SettingsIcon.svg" alt="">
+            <span>Settings</span>
         </button>
 
         <button class="desktop-icon" data-app="system">
-            <span>📊</span>
-            System Monitor
+            <img src="./icons/SystemMonitorIcon.svg" alt="">
+            <span>System Monitor</span>
         </button>
-        
+
         <button class="desktop-icon" data-app="network">
-            <span>📡</span>
-            Network Monitor
+            <img src="./icons/NetWorkMonitorIcon.svg" alt="">
+            <span>Network Monitor</span>
         </button>
 
         <button class="desktop-icon" data-app="security">
-            <span>🛡️</span>
-            Security Center
+            <img src="./icons/SecurityCentorIcon.svg" alt="">
+            <span>Security Center</span>
         </button>
 
         <button class="desktop-icon" data-app="services">
-            <span>🧩</span>
-            Service Center
+            <img src="./icons/ServiceCentorIcon.svg" alt="">
+            <span>Service Center</span>
+        </button>
+
+        <button class="desktop-icon" data-app="storage">
+            <img src="./icons/StorageCenterIcon.svg" alt="">
+            <span>Storage Center</span>
         </button>
 
     </div>
@@ -52,13 +62,14 @@
 
     <div id="startMenu" hidden>
         <h3>Tanzanite</h3>
-        <button data-app="browser">🌐 Browser</button>
-        <button data-app="workshop">◈ WorkShop</button>
-        <button data-app="settings">⚙️ Settings</button>
-        <button data-app="system">📊 System Monitor</button>
-        <button data-app="network">📡 Network Monitor</button>
-        <button data-app="security">🛡️ Security Center</button>
-        <button data-app="services">🧩 Service Center</button>
+        <button data-app="browser">Browser</button>
+        <button data-app="workshop">WorkShop</button>
+        <button data-app="settings">Settings</button>
+        <button data-app="system">System Monitor</button>
+        <button data-app="network">Network Monitor</button>
+        <button data-app="security">Security Center</button>
+        <button data-app="services">Service Center</button>
+        <button data-app="storage">Storage Center</button>
         <hr class="os-menu-divider">
 
         <button
@@ -77,6 +88,57 @@
     </div>
 </div>
 
+<!-- Tanzanite System Dialog -->
+<div id="tzDialogOverlay" class="tz-dialog-overlay" hidden>
+    <div class="tz-dialog" role="alertdialog"
+         aria-modal="true"
+         aria-labelledby="tzDialogTitle"
+         aria-describedby="tzDialogMessage">
+
+        <div class="tz-dialog-header">
+            <span id="tzDialogIcon"></span>
+            <span id="tzDialogTitle"></span>
+        </div>
+
+        <div id="tzDialogMessage" class="tz-dialog-message"></div>
+
+        <div class="tz-dialog-actions">
+            <button id="tzDialogNo" type="button">いいえ</button>
+            <button id="tzDialogYes" type="button">はい</button>
+        </div>
+    </div>
+</div>
+
+<!-- Tanzanite Red Screen -->
+<div id="tzRedScreen" hidden>
+    <div class="tz-red-content">
+        <div class="tz-red-icon">✕</div>
+
+        <h1>Tanzanite encountered a critical error</h1>
+
+        <p>
+            システムの安全性を維持するため、
+            Tanzaniteの動作を停止しました。
+        </p>
+
+        <div class="tz-red-details">
+            <div>
+                <strong>エラーコード</strong>
+                <span id="tzRedErrorCode">UNKNOWN</span>
+            </div>
+
+            <div>
+                <strong>詳細</strong>
+                <span id="tzRedErrorMessage">不明なエラー</span>
+            </div>
+        </div>
+
+        <button id="tzRedRestart" type="button">
+            Tanzaniteを再起動
+        </button>
+    </div>
+</div>
+
 <div id="osShutdownScreen" hidden>
     <div class="os-shutdown-logo">
         Tanzanite
@@ -92,6 +154,9 @@
 
     <div class="os-shutdown-spinner"></div>
 </div>
+
+<!-- 独立型Boot Watchdog -->
+<script src="./tanzaniteBootWatchdog.js"></script>
 
 <script src="./securityManager.js"></script>
 <script src="./networkManager.js"></script>
