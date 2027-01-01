@@ -200,12 +200,6 @@ function triggerTanzaniteRedScreen(code, message) {
         restartButton.textContent = "Tanzaniteを再起動";
     }
 
-    // OSのネットワークサービスを停止
-    try {
-        TanzaniteNetwork.stopAll();
-    } catch (error) {
-        console.error("ネットワーク停止失敗", error);
-    }
 
     // サービス監視を停止
     try {
@@ -1388,73 +1382,11 @@ function renderSystemMonitor(container) {
 loadOSSettings();
 
 /* ========================================
-   Tanzanite Network Initialization
-======================================== */
-
-TanzaniteNetwork.registerWebSocket(
-    "p2p",
-    "wss://api.p2pquake.net/v2/ws"
-);
-
-TanzaniteNetwork.registerWebSocket(
-    "wolfx",
-    "wss://ws-api.wolfx.jp/jma_eew"
-);
-
-/* ========================================
    Tanzanite Network Monitor
 ======================================== */
 
 function renderNetworkMonitor(container) {
-
-    container.innerHTML = `
-        <div class="os-system-info">
-            <div class="os-system-item">
-                <div class="os-system-label">通信サービス</div>
-                <div id="networkServiceList"></div>
-            </div>
-        </div>
-    `;
-
-    function update() {
-        if (!container.isConnected) return;
-
-        const list =
-            container.querySelector("#networkServiceList");
-
-        list.replaceChildren();
-
-        const statuses = TanzaniteNetwork.getStatus();
-
-        for (const service of statuses) {
-            const item = document.createElement("div");
-            item.className = "os-system-item";
-
-            const lastMessage = service.lastMessageAt
-                ? new Date(service.lastMessageAt)
-                    .toLocaleTimeString("ja-JP")
-                : "未受信";
-
-            item.textContent =
-                `${service.id.toUpperCase()} | ` +
-                `状態: ${service.status} | ` +
-                `最終受信: ${lastMessage} | ` +
-                `再接続回数: ${service.reconnectAttempts}`;
-
-            list.appendChild(item);
-        }
-    }
-
-    update();
-
-    const timer = setInterval(() => {
-        if (!container.isConnected) {
-            clearInterval(timer);
-            return;
-        }
-
-        update();
-    }, 1000);
+    container.innerHTML = '<div class="os-system-info"><div class="os-system-item">アプリのP2P・WolfX通信は各アプリが管理します。</div></div>';
 }
 
 /* ========================================
@@ -1532,25 +1464,6 @@ function renderSecurityCenter(container) {
 /* ========================================
    Tanzanite Service Registration
 ======================================== */
-
-TanzaniteServices.register("network", {
-    healthCheck: async () => {
-        const statuses = TanzaniteNetwork.getStatus();
-
-        return statuses.every(service =>
-            service.status === "connected" ||
-            service.status === "connecting"
-        );
-    },
-
-    recover: async () => {
-        console.warn(
-            "[TanzaniteServices] Network復旧要求"
-        );
-
-        // 現段階では自動再接続はNetwork Managerに任せる
-    }
-});
 
 TanzaniteServices.register("security", {
     healthCheck: async () => {
@@ -1666,15 +1579,6 @@ async function shutdownOS() {
 
     try {
         status.textContent =
-            "ネットワークサービスを停止しています...";
-
-        if (typeof TanzaniteNetwork !== "undefined") {
-            TanzaniteNetwork.stopAll();
-        }
-
-        await waitOS(500);
-
-        status.textContent =
             "システムサービスを停止しています...";
 
         if (typeof TanzaniteServices !== "undefined") {
@@ -1722,17 +1626,6 @@ async function shutdownOS() {
 
 document.getElementById("osShutdownButton")
     .addEventListener("click", shutdownOS);
-
-/* ========================================
-   Tanzanite P2P Bridge Integration
-======================================== */
-
-TanzaniteNetwork.subscribe(
-    "p2p",
-    data => {
-        TanzaniteBridge.forwardP2P(data);
-    }
-);
 
 /* ========================================
    Tanzanite Browser Application

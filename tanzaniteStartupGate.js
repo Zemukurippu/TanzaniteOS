@@ -4,9 +4,7 @@
   const scripts = [
     './tanzaniteBootWatchdog.js',
     './securityManager.js',
-    './networkManager.js',
     './serviceManager.js',
-    './monitorBridge.js',
     './workshopRuntimeBridge.js',
     './workshopStaticAssets.js',
     './desktop.js',

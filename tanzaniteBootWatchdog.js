@@ -5,7 +5,7 @@
   const WINDOW_MS = 5 * 60 * 1000;
   const LIMIT = 3;
   const TIMEOUT_MS = 15000;
-  const core = new Set(['desktop.js', 'securityManager.js', 'serviceManager.js', 'networkManager.js', 'monitorBridge.js', 'workshopRuntimeBridge.js', 'workshopStaticAssets.js']);
+  const core = new Set(['desktop.js', 'securityManager.js', 'serviceManager.js', 'workshopRuntimeBridge.js', 'workshopStaticAssets.js']);
   const startedAt = Date.now();
   let completed = false;
   let failed = false;
